@@ -1,0 +1,33 @@
+/* SVC Repair — ธีมไทวัสดุ (แดง #C8161D, ขาว, เทา) */
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f3f4f6; }
+::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #C8161D; }
+
+/* Sidebar transition */
+#sidebar { transition: transform 0.3s cubic-bezier(0.4,0,0.2,1); }
+
+/* Card hover */
+.card-hover { transition: all 0.2s ease; }
+.card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
+
+/* Print */
+@media print {
+    .no-print, aside, header { display: none !important; }
+    body { background: white !important; }
+    .print-full { max-width: none !important; }
+}
+
+/* Table responsive on mobile */
+@media (max-width: 640px) {
+    table { font-size: 0.8125rem; }
+}
+
+/* Focus ring */
+button:focus-visible, a:focus-visible {
+    outline: 2px solid #C8161D;
+    outline-offset: 2px;
+    border-radius: 4px;
+}

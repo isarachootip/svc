@@ -1,0 +1,67 @@
+# SVC Repair — Docker Compose (Nginx + PHP-FPM + PostgreSQL 17)
+# ใช้งาน: docker compose up -d
+# เปิดเว็บ: ดู HTTP_PORT ใน .env (ค่าเริ่มต้น .env.example = 9080 เลี่ยงชน XAMPP ที่ 8080)
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: svc_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-svc_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./sql/schema_pgsql.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./docker/postgres/init/02-users.sql:/docker-entrypoint-initdb.d/02-users.sql:ro
+      - ./docker/postgres/init/03-sample-jobs.sql:/docker-entrypoint-initdb.d/03-sample-jobs.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-svc_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - svc_net
+
+  php:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: svc_php
+    restart: unless-stopped
+    volumes:
+      - .:/var/www/html
+    environment:
+      SVC_DB_HOST: db
+      SVC_DB_PORT: "5432"
+      SVC_DB_USER: ${POSTGRES_USER:-postgres}
+      SVC_DB_PASS: ${POSTGRES_PASSWORD:-postgres}
+      SVC_DB_NAME: ${POSTGRES_DB:-svc_db}
+      SVC_APP_URL: ${SVC_APP_URL:-http://localhost:9080}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - svc_net
+
+  nginx:
+    image: nginx:alpine
+    container_name: svc_nginx
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-9080}:80"
+    volumes:
+      - .:/var/www/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - php
+    networks:
+      - svc_net
+
+volumes:
+  postgres_data:
+
+networks:
+  svc_net:
+    driver: bridge

@@ -1,0 +1,10 @@
+.git
+.gitignore
+*.md
+deploy/
+.vscode
+.idea
+terminals
+.env
+.env.*
+!.env.example

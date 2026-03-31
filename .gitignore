@@ -1,0 +1,25 @@
+# — Secrets & runtime env (อย่า commit ลง Git)
+.env
+env.10.77.19.135
+*.env.local
+
+# — PHP / Composer
+/vendor/
+composer.phar
+
+# — Logs & cache
+*.log
+.phpunit.result.cache
+.php-cs-fixer.cache
+
+# — OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# — IDE / editor
+.idea/
+*.sublime-*
+
+# — Docker (ถ้ามีไฟล์ชั่วคราวในโปรเจกต์)
+*.pid
